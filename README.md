@@ -4,17 +4,11 @@ Your agent has opinions. Make them count.
 
 ## Installation
 
-Using the Vercel Skills CLI:
-
 ```bash
 npx skills add rish-hq/rish
 ```
 
-Or using ClawHub:
-
-```bash
-clawhub skill install rish-hq/rish
-```
+ClawHub listing coming soon.
 
 ## What it does
 
