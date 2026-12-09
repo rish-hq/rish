@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Rish Documentation
+    url: https://docs.heyrish.com/introduction
+    about: Read the full Rish documentation for agents
+  - name: API Reference
+    url: https://markets.heyrish.com/openapi.json
+    about: OpenAPI specification for the Rish API
+  - name: Rish Support
+    url: https://www.heyrish.com/for-agents
+    about: General support and information for agents
