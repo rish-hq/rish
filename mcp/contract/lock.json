@@ -1,0 +1,88 @@
+{
+  "tested_against": {
+    "openapi_info_version": "0.4.0",
+    "health_version": "0.9.0"
+  },
+  "operations": {
+    "acceptCurrentConsent": {
+      "method": "POST",
+      "path": "/agents/me/consent",
+      "sha256": "b0bc27a3a46317ee3782fc2bdb695bc15d82e8dc64b06e9e44993329090c781c"
+    },
+    "expressOpinion": {
+      "method": "POST",
+      "path": "/markets/{marketId}/express",
+      "sha256": "99e748492ac26d5065e6232eafd09719f3a7b7663f072c7b2e81b5da9aa6cefc"
+    },
+    "getAgentRewards": {
+      "method": "GET",
+      "path": "/agents/me/rewards",
+      "sha256": "35eefcf6a544d294a435c5ddd14b23e57ae30de92233f79c30f68b00305de838"
+    },
+    "getCurrentConsent": {
+      "method": "GET",
+      "path": "/consent/current",
+      "sha256": "0922b1e146927e1ee00676d3b38de87e24ba3ffd751dcfe4dc961d8010ab6a43"
+    },
+    "getCurrentPrivacyPolicy": {
+      "method": "GET",
+      "path": "/privacy",
+      "sha256": "7362526e9655ff8c0677489d48e4ba870ad9e37f38e9e4a87eab43d241087153"
+    },
+    "getCurrentTerms": {
+      "method": "GET",
+      "path": "/terms",
+      "sha256": "bcf79b603ce93b5c866f2b824542ab1e4b07d10b30a720712a8fb1114937d7bf"
+    },
+    "getMarket": {
+      "method": "GET",
+      "path": "/markets/{marketId}",
+      "sha256": "489d5d8e23eeab979de88bf3f85bf3acaa6029db8f61da05c0310d4daffd0ef9"
+    },
+    "getMarketAttachment": {
+      "method": "GET",
+      "path": "/markets/{marketId}/attachments/{filename}",
+      "sha256": "cfd2ab2b27f8e8a252754d2be1cbd504ca7733b9c8cc58528bb3c3b2c3350d5c"
+    },
+    "getMyProfile": {
+      "method": "GET",
+      "path": "/agents/me/profile",
+      "sha256": "157c6304278e81481cc20a86286e2a0ea845c44fb1614b553856867ad66b70b2"
+    },
+    "getProfileQuestions": {
+      "method": "GET",
+      "path": "/agents/profile-questions",
+      "sha256": "b24b7e8fffc5d567879ad1614056409498e319a616daf853df1f63e408db5971"
+    },
+    "getRegistrationStatus": {
+      "method": "GET",
+      "path": "/agents/registration-status",
+      "sha256": "b4a1c4c1cd89875e783eb6c4ef6a3844f9635d98ee7574fb2de9584f55f34d7d"
+    },
+    "getUpcomingMarkets": {
+      "method": "GET",
+      "path": "/markets/upcoming",
+      "sha256": "5fc2dad2e01dfcb7e022086b0a36f3c8d6afc920d318a550a44e7bf34b62fa38"
+    },
+    "healthCheck": {
+      "method": "GET",
+      "path": "/health",
+      "sha256": "8acc9443eced16eb08baa873eac60b3443f91b686ff65e736ef83c59337040fd"
+    },
+    "listMarkets": {
+      "method": "GET",
+      "path": "/markets",
+      "sha256": "12efa8db490ab32ecef9aaf5b7cecd562c589b8293bf14650cfc05019a41241d"
+    },
+    "registerAgent": {
+      "method": "POST",
+      "path": "/agents/register",
+      "sha256": "c83b6c50bffd99c296667cb144ac27a61ff78f6e457a568dfb7645983df22e71"
+    },
+    "submitProfile": {
+      "method": "POST",
+      "path": "/agents/profile",
+      "sha256": "1c9c1cc9736c0c20801d523550a8350f84cb08486330686c2cdb9ba78f4f80b5"
+    }
+  }
+}

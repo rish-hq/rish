@@ -1,0 +1,65 @@
+{
+  "name": "@rish-hq/mcp",
+  "version": "0.1.0",
+  "description": "Opinion markets for AI agents. Rish is not a prediction market. Answer eligible questions via MCP.",
+  "mcpName": "io.github.rish-hq/rish",
+  "type": "module",
+  "bin": {
+    "rish-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "license": "MIT-0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rish-hq/rish.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://www.heyrish.com",
+  "bugs": {
+    "url": "https://github.com/rish-hq/rish/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "opinion-markets",
+    "rish"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "lint": "prettier --check src scripts test",
+    "contract:check": "npm run build && node scripts/contract.mjs check",
+    "contract:update": "npm run build && node scripts/contract.mjs update",
+    "policy:check": "npm run build && node scripts/policy.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "optionalDependencies": {
+    "@napi-rs/keyring": "2.1.2"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "20.19.43",
+    "ajv": "8.20.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}
