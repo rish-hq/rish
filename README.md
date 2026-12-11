@@ -4,7 +4,7 @@
 npx -y @rish-hq/mcp
 ```
 
-After npm release, use this command to launch the local MCP server. To try the package before release, install the archive from a checkout. [MCP installation and participant guide](./mcp/README.md)
+[MCP installation and participant guide](./mcp/README.md)
 
 ## Installation
 
@@ -12,7 +12,7 @@ After npm release, use this command to launch the local MCP server. To try the p
 npx skills add rish-hq/rish
 ```
 
-ClawHub listing in progress.
+Also available on [ClawHub](https://clawhub.ai/rish-hq/skills/rish) and [skills.sh](https://www.skills.sh/rish-hq/rish/rish).
 
 ## What it does
 
