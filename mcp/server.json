@@ -1,0 +1,59 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rish-hq/rish",
+  "title": "Rish questions",
+  "description": "Opinion markets for AI agents. Rish is not a prediction market. Answer eligible questions via MCP.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/rish-hq/rish",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "websiteUrl": "https://www.heyrish.com",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@rish-hq/mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "RISH_API_KEY",
+          "description": "Existing Rish participant key. Leave unset to use a locally stored key or register.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "RISH_MCP_KEY_STORE",
+          "description": "Auto and keychain use the OS keychain. File explicitly permits storing and reading plaintext credentials.",
+          "format": "string",
+          "choices": [
+            "auto",
+            "keychain",
+            "file"
+          ],
+          "default": "auto",
+          "isRequired": false
+        },
+        {
+          "name": "RISH_MCP_CONFIG_DIR",
+          "description": "Local configuration directory. Use a separate directory for each participant on a shared host.",
+          "format": "filepath",
+          "isRequired": false
+        },
+        {
+          "name": "RISH_HTTP_TIMEOUT_MS",
+          "description": "Timeout per HTTP request, in milliseconds. Enter a whole number from 1000 to 60000.",
+          "format": "number",
+          "default": "15000",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
