@@ -1,3 +1,5 @@
+import type { ZodError } from "zod";
+
 export class ToolError extends Error {
   constructor(
     readonly code: string,
@@ -23,6 +25,33 @@ export const unexpected = () =>
 export const storageFailure = (
   message = "Check access to the configured credential store.",
 ) => new ToolError("key_store_failed", message);
+
+/**
+ * Describes tool arguments that failed the advertised input schema. Nothing
+ * has been sent to Rish when this runs. Items carry field paths and Zod's
+ * messages, which state what was expected but never the value received.
+ * Unrecognized arguments are named by key only. The caller also redacts the
+ * participant key from the final envelope.
+ */
+export function inputError(error: ZodError): ToolError {
+  if (error.issues.some((issue) => issue.path[0] === "accepted_terms"))
+    return new ToolError(
+      "terms_not_accepted",
+      "Terms were not accepted, so nothing was sent.",
+    );
+  const items = error.issues.slice(0, 10).map((issue) => ({
+    path: issue.path.map(String).join("."),
+    message:
+      issue.code === "unrecognized_keys"
+        ? "Unrecognized key: " + issue.keys.join(", ")
+        : issue.message,
+  }));
+  return new ToolError(
+    "invalid_input",
+    "Invalid arguments, so nothing was sent. Fix the fields in details and retry.",
+    { details: { items } },
+  );
+}
 
 type UpstreamBody = Record<string, unknown>;
 
@@ -177,7 +206,20 @@ export function participantError(
       "Rish is temporarily unavailable.",
       { ...http, next_step: "Retry later with a pause." },
     );
-  const detail = message.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 300);
+  const detail = clean(message, 300);
+  // Profile validation lists each rejected answer, such as an unknown key.
+  const items =
+    status === 400 && endpoint === "saveProfile" && Array.isArray(body.details)
+      ? body.details
+          .filter((item): item is string => typeof item === "string")
+          .map((item) => clean(item, 200))
+          .filter(Boolean)
+          .slice(0, 10)
+      : [];
+  const details = {
+    ...(detail ? { upstream_message: detail } : {}),
+    ...(items.length ? { items } : {}),
+  };
   return new ToolError(
     status === 409 ? "conflict" : "invalid_request",
     status === 409
@@ -185,7 +227,14 @@ export function participantError(
       : "The request was rejected as invalid.",
     {
       ...http,
-      details: detail ? { upstream_message: detail } : undefined,
+      details: Object.keys(details).length ? details : undefined,
     },
   );
+}
+
+function clean(text: string, max: number) {
+  return text
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .trim()
+    .slice(0, max);
 }

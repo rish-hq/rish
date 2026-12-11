@@ -9,6 +9,8 @@ import {
 } from "./errors.js";
 
 export const origin = "https://markets.heyrish.com";
+/** Largest image the package downloads. Also the response cap for images. */
+export const imageLimit = 5 * 1024 * 1024;
 export const endpoints = {
   status: ["GET", "/agents/registration-status", false],
   consent: ["GET", "/consent/current", false],
@@ -79,7 +81,10 @@ export class Api {
     for (const [k, v] of Object.entries(args.query || {}))
       url.searchParams.set(k, v);
     const headers = new Headers({
-      "User-Agent": "rish-mcp/" + version,
+      "User-Agent":
+        "rish-mcp/" +
+        version +
+        " (+https://github.com/rish-hq/rish/tree/main/mcp)",
       "X-Rish-Client": "local-mcp",
       Accept:
         endpoint === "image"
@@ -119,7 +124,7 @@ export class Api {
         });
         data = await bytes(
           res,
-          endpoint === "image" ? 5 * 1024 * 1024 : 4 * 1024 * 1024,
+          endpoint === "image" ? imageLimit : 4 * 1024 * 1024,
         );
         if (!write && [502, 503, 504].includes(res.status)) {
           const body = readErrorBody(data);

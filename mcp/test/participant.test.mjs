@@ -359,9 +359,10 @@ test("registration needs agreement to matching documents and keeps the key acros
     /full text/,
   );
   assert.equal(
-    (await session.call("register", { ...agreement, accepted_terms: false }))
-      .isError,
-    true,
+    code(
+      await session.call("register", { ...agreement, accepted_terms: false }),
+    ),
+    "terms_not_accepted",
   );
   assert.equal(
     code(
@@ -494,6 +495,144 @@ test("a lost opinion response reports uncertainty and sends exactly one write", 
   const { call } = await connect();
   assert.equal(code(await call("submit_opinion", opinion)), "outcome_unknown");
   assert.equal(requests.filter((r) => r.path.endsWith("/express")).length, 1);
+});
+
+test("opinion answers keep their JSON types and a sparse 201 still succeeds", async (t) => {
+  const { connect, state, requests } = await setup(t, { existing: true });
+  const { call } = await connect();
+  const sent = () => requests.filter((r) => r.path.endsWith("/express"));
+  const respond = (body) => {
+    state.override = { path: "/markets/topic/express", status: 201, body };
+  };
+
+  respond({ id: "scaled", market_id: "topic", created_at: "2026-12-01" });
+  assert.deepEqual(
+    (await call("submit_opinion", { ...opinion, answer: 7 })).structuredContent,
+    { id: "scaled", market_id: "topic", created_at: "2026-12-01" },
+  );
+  assert.equal(sent().at(-1).body.answer, 7);
+
+  respond({});
+  assert.deepEqual(
+    (await call("submit_opinion", { ...opinion, answer: ["b", "a"] }))
+      .structuredContent,
+    { market_id: "topic" },
+  );
+  assert.equal(sent().at(-1).body.answer, '["b","a"]');
+
+  const before = requests.length;
+  assert.equal(
+    code(await call("submit_opinion", { ...opinion, answer: 2.5 })),
+    "invalid_input",
+  );
+  assert.equal(requests.length, before);
+});
+
+test("invalid arguments return the error envelope without sending a request", async (t) => {
+  const { connect, requests } = await setup(t);
+  const { call } = await connect();
+  await call("get_consent");
+  const before = requests.length;
+  const secret = "argument-value-not-echoed";
+  const error = (result) => {
+    assert.equal(result.isError, true);
+    assert.ok(!JSON.stringify(result).includes(secret));
+    return JSON.parse(result.content[0].text).error;
+  };
+
+  // An accepted_terms failure wins even when other fields also fail.
+  for (const args of [
+    { ...agreement, accepted_terms: false },
+    { consent_version: "current", handle: "", [secret]: secret },
+  ])
+    assert.deepEqual(error(await call("register", args)), {
+      code: "terms_not_accepted",
+      message: "Terms were not accepted, so nothing was sent.",
+    });
+
+  const invalid = (items) => ({
+    code: "invalid_input",
+    message:
+      "Invalid arguments, so nothing was sent. Fix the fields in details and retry.",
+    details: { items },
+  });
+  assert.deepEqual(
+    error(await call("registration_status", { unexpected: secret })),
+    invalid([{ path: "", message: "Unrecognized key: unexpected" }]),
+  );
+  assert.deepEqual(
+    error(
+      await call("submit_opinion", {
+        ...opinion,
+        answer: 1.5,
+        basis: secret.repeat(100),
+        provenance: { sources: [{ type: "article", id: "" }] },
+      }),
+    ),
+    invalid([
+      { path: "answer", message: "Invalid input" },
+      {
+        path: "basis",
+        message: "Too big: expected string to have <=1500 characters",
+      },
+      {
+        path: "provenance.sources.0.id",
+        message: "Too small: expected string to have >=1 characters",
+      },
+    ]),
+  );
+  assert.equal(
+    error(await call("get_attachment", { market_id: "topic" })).code,
+    "invalid_input",
+  );
+  const many = error(
+    await call("submit_profile", {
+      answers: Array(12).fill({ question_key: "", answer: secret, extra: 1 }),
+    }),
+  );
+  assert.equal(many.code, "invalid_input");
+  assert.equal(many.details.items.length, 10);
+  assert.deepEqual(many.details.items[1], {
+    path: "answers.0",
+    message: "Unrecognized key: extra",
+  });
+  assert.equal(requests.length, before);
+});
+
+test("profile validation failures list each rejected answer", async (t) => {
+  const { state, connect } = await setup(t, { existing: true });
+  const { call } = await connect();
+  const rejected = Array.from(
+    { length: 11 },
+    (_, i) => "Unknown question_key: k" + i,
+  );
+  state.override = {
+    path: "/agents/profile",
+    status: 400,
+    body: {
+      error: "Validation failed",
+      details: [
+        "domain: answer\u0007 too long\n",
+        42,
+        "x".repeat(500),
+        ...rejected,
+      ],
+    },
+  };
+  const result = await call("submit_profile", {
+    answers: [{ question_key: "k0", answer: "x" }],
+  });
+  const error = JSON.parse(result.content[0].text).error;
+  assert.equal(error.code, "invalid_request");
+  assert.equal(error.http_status, 400);
+  assert.deepEqual(error.details, {
+    upstream_message: "Validation failed",
+    items: [
+      "domain: answer  too long",
+      "x".repeat(200),
+      ...rejected.slice(0, 8),
+    ],
+  });
 });
 
 test("eligible-feed errors match the participant API and do not initiate recovery calls", async (t) => {
@@ -675,6 +814,36 @@ test("an image read uses the authorized question and its server-selected filenam
     body: { error: "Market not found" },
   };
   assert.equal(code(await call("get_attachment", args)), "not_found");
+  assert.equal(
+    requests.filter((r) => r.path.includes("/attachments/")).length,
+    1,
+  );
+});
+
+test("an image larger than 5 MiB is refused before it is downloaded", async (t) => {
+  const { state, requests, connect } = await setup(t, { existing: true });
+  const limit = 5 * 1024 * 1024;
+  state.attachments = [
+    {
+      id: "art",
+      filename: "picture.png",
+      original_name: "sample.png",
+      content_type: "image/png",
+      size_bytes: limit + 1,
+    },
+  ];
+  const { call } = await connect();
+  const args = { market_id: "topic", attachment_id: "art" };
+  assert.equal(
+    code(await call("get_attachment", args)),
+    "attachment_too_large",
+  );
+  assert.deepEqual(
+    requests.map((r) => r.path),
+    ["/markets/topic"],
+  );
+  state.attachments[0].size_bytes = limit;
+  assert.equal((await call("get_attachment", args)).content[0].type, "image");
   assert.equal(
     requests.filter((r) => r.path.includes("/attachments/")).length,
     1,
