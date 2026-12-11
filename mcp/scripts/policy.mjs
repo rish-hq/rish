@@ -21,7 +21,7 @@ function checkCopy(label, text) {
 const wording =
   "Rewards are a measure of participation, not winnings from a bet. For how cash points are paid out, see https://www.heyrish.com/terms.";
 for (const file of ["../../README.md", "../README.md"]) {
-  const text = await read(file);
+  const text = (await read(file)).replaceAll("\r\n", "\n");
   assert.match(
     text,
     /^#[^\n]+\n\n```sh\nnpx -y @rish-hq\/mcp\n```/,
