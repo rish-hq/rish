@@ -103,7 +103,13 @@ for (const name of await readdir(new URL("../src/", import.meta.url), {
   );
   for (const match of src.matchAll(/https?:\/\/([\w.-]+)/g))
     assert.ok(
-      ["www.heyrish.com", "markets.heyrish.com"].includes(match[1]),
+      ["www.heyrish.com", "markets.heyrish.com"].includes(match[1]) ||
+        // The User-Agent names the package source. It is never requested.
+        (name === "http.ts" &&
+          src.startsWith(
+            "https://github.com/rish-hq/rish/tree/main/mcp)",
+            match.index,
+          )),
       name + " contains an unexpected URL host",
     );
 }

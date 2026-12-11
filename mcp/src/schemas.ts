@@ -89,11 +89,14 @@ export const profile = z.object({
     }),
   ),
 });
+// Only market_id is required: a 201 must never be reported as outcome_unknown
+// because an informational field is absent. The tool fills market_id from its
+// input when the response omits it.
 export const opinion = z.object({
-  id: str,
+  id: str.optional(),
   market_id: str,
-  created_at: str,
-  review_state: str.nullable(),
+  created_at: str.optional(),
+  review_state: str.nullish(),
 });
 const source = z.union([
   z.strictObject({
