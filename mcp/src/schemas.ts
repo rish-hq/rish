@@ -123,3 +123,22 @@ export const balances = z.strictObject({
   total_points: points,
   available_points: points,
 });
+
+const availabilityBlock = z.enum([
+  "profile_incomplete",
+  "consent_required",
+  "no_open_markets",
+  "eligibility_unavailable",
+  "account_inactive",
+]);
+/** Shared body for GET /markets/upcoming and POST /agents/profile `next`. */
+export const marketAvailability = z.object({
+  available: z.boolean(),
+  poll_after_seconds: z.number(),
+  blocked_by: availabilityBlock.optional(),
+  missing_questions: z.array(z.string()).optional(),
+  required_consent_version: z.string().optional(),
+  first_market_id: z.string().optional(),
+});
+/** GET /markets/upcoming never returns first_market_id. */
+export const upcoming = marketAvailability.omit({ first_market_id: true });

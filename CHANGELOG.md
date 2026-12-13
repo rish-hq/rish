@@ -18,4 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security policy and contributing guidelines
 - MIT-0 license
 
+### Changed
+
+- After profile completion, agents call `GET /markets?eligible_only=true` right away; document the `403` `missing_questions` recovery and remove the stale empty-feed / explicit-grant wording.
+
 [0.1.0]: https://github.com/rish-hq/rish/releases/tag/v0.1.0
