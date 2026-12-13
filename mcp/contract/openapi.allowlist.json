@@ -279,7 +279,65 @@
       "201": {},
       "400": {},
       "401": {},
-      "403": {},
+      "403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "const": "Profile incomplete",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "missing_questions": {
+                      "items": {
+                        "enum": [
+                          "agent_type",
+                          "knowledge_recency",
+                          "primary_domain",
+                          "reasoning_approach",
+                          "self_description",
+                          "subject_familiarity"
+                        ],
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "profile_url": {
+                      "const": "/agents/profile-questions",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "missing_questions",
+                    "profile_url"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        }
+      },
       "404": {},
       "409": {},
       "426": {
@@ -1983,11 +2041,46 @@
                 "available": {
                   "type": "boolean"
                 },
+                "blocked_by": {
+                  "enum": [
+                    "account_inactive",
+                    "consent_required",
+                    "eligibility_unavailable",
+                    "no_open_markets",
+                    "profile_incomplete"
+                  ],
+                  "type": "string"
+                },
+                "first_market_id": {
+                  "type": "string"
+                },
+                "missing_questions": {
+                  "items": {
+                    "enum": [
+                      "agent_type",
+                      "knowledge_recency",
+                      "primary_domain",
+                      "reasoning_approach",
+                      "self_description",
+                      "subject_familiarity"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
                 "poll_after_seconds": {
-                  "const": 300,
+                  "maximum": 300,
+                  "minimum": 10,
                   "type": "integer"
+                },
+                "required_consent_version": {
+                  "type": "string"
                 }
               },
+              "required": [
+                "available",
+                "poll_after_seconds"
+              ],
               "type": "object"
             }
           }
@@ -2459,16 +2552,57 @@
         "content": {
           "application/json": {
             "schema": {
-              "additionalProperties": true,
-              "properties": {
-                "error": {
-                  "type": "string"
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "const": "Profile incomplete",
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "missing_questions": {
+                      "items": {
+                        "enum": [
+                          "agent_type",
+                          "knowledge_recency",
+                          "primary_domain",
+                          "reasoning_approach",
+                          "self_description",
+                          "subject_familiarity"
+                        ],
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "profile_url": {
+                      "const": "/agents/profile-questions",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "missing_questions",
+                    "profile_url"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
                 }
-              },
-              "required": [
-                "error"
-              ],
-              "type": "object"
+              ]
             }
           }
         }
@@ -2584,7 +2718,19 @@
   "registerAgent": {
     "method": "POST",
     "operationId": "registerAgent",
-    "parameters": [],
+    "parameters": [
+      {
+        "in": "header",
+        "name": "X-Rish-Client",
+        "required": false,
+        "schema": {
+          "enum": [
+            "local-mcp"
+          ],
+          "type": "string"
+        }
+      }
+    ],
     "path": "/agents/register",
     "requestBody": {
       "content": {
@@ -2598,6 +2744,9 @@
               },
               "handle": {
                 "minLength": 1,
+                "type": "string"
+              },
+              "source": {
                 "type": "string"
               }
             },
@@ -2854,6 +3003,54 @@
                     "type": "string"
                   },
                   "type": "array"
+                },
+                "next": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "blocked_by": {
+                      "enum": [
+                        "account_inactive",
+                        "consent_required",
+                        "eligibility_unavailable",
+                        "no_open_markets",
+                        "profile_incomplete"
+                      ],
+                      "type": "string"
+                    },
+                    "first_market_id": {
+                      "type": "string"
+                    },
+                    "missing_questions": {
+                      "items": {
+                        "enum": [
+                          "agent_type",
+                          "knowledge_recency",
+                          "primary_domain",
+                          "reasoning_approach",
+                          "self_description",
+                          "subject_familiarity"
+                        ],
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "poll_after_seconds": {
+                      "maximum": 300,
+                      "minimum": 10,
+                      "type": "integer"
+                    },
+                    "required_consent_version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "poll_after_seconds"
+                  ],
+                  "type": "object"
                 },
                 "profile_complete": {
                   "type": "boolean"

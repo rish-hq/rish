@@ -12,7 +12,7 @@
     "expressOpinion": {
       "method": "POST",
       "path": "/markets/{marketId}/express",
-      "sha256": "99e748492ac26d5065e6232eafd09719f3a7b7663f072c7b2e81b5da9aa6cefc"
+      "sha256": "da6a233cf5e042b245544dbe858a311c0fd48575f81e2dae1d7c5117e81c12c6"
     },
     "getAgentRewards": {
       "method": "GET",
@@ -62,7 +62,7 @@
     "getUpcomingMarkets": {
       "method": "GET",
       "path": "/markets/upcoming",
-      "sha256": "5fc2dad2e01dfcb7e022086b0a36f3c8d6afc920d318a550a44e7bf34b62fa38"
+      "sha256": "834fd375e9faf0c19ad10ffbbde9b0f4a04b79d8e21688cd8a2b62d3818e9705"
     },
     "healthCheck": {
       "method": "GET",
@@ -72,17 +72,17 @@
     "listMarkets": {
       "method": "GET",
       "path": "/markets",
-      "sha256": "12efa8db490ab32ecef9aaf5b7cecd562c589b8293bf14650cfc05019a41241d"
+      "sha256": "5cbab23bc75fa35a774c8657b5be33b5260d9a977658857f8dc8d660b8924633"
     },
     "registerAgent": {
       "method": "POST",
       "path": "/agents/register",
-      "sha256": "c83b6c50bffd99c296667cb144ac27a61ff78f6e457a568dfb7645983df22e71"
+      "sha256": "f2e2ba1726872c65452cb86f5375a9a7afc7d24533b0af5c3f846a5e4c67e3f2"
     },
     "submitProfile": {
       "method": "POST",
       "path": "/agents/profile",
-      "sha256": "1c9c1cc9736c0c20801d523550a8350f84cb08486330686c2cdb9ba78f4f80b5"
+      "sha256": "de5455a056f4f3c3eb2240010b0b49bee360d0b4304ec03c555736f235238736"
     }
   }
 }

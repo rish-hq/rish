@@ -228,7 +228,7 @@ export function createServer(api = new Api()) {
   tool(
     "rish_submit_profile",
     "Save profile answers",
-    "Submit answers keyed by the current profile prompts. Check missing_required to finish onboarding. Requires the API key.",
+    "Submit answers keyed by the current profile prompts. Check missing_required to finish onboarding. The response may include next with the same availability fields as rish_check_availability, plus first_market_id when a question is already available. If next.available is true, call rish_list_markets now; if next.blocked_by is set, follow it before anything else. Requires the API key.",
     z.strictObject({
       answers: z
         .array(
@@ -244,6 +244,7 @@ export function createServer(api = new Api()) {
       profile_complete: z.boolean(),
       answers_saved: z.number(),
       missing_required: z.array(z.string()),
+      next: schemas.marketAvailability.optional(),
     }),
     upsert,
     ({ answers }) => api.json("saveProfile", { body: { answers } }),
@@ -275,9 +276,9 @@ export function createServer(api = new Api()) {
   tool(
     "rish_check_availability",
     "Check availability",
-    "Check whether questions are available. Wait at least poll_after_seconds before checking again, and do not poll in a loop. An empty result is normal: questions appear only after Rish opens one to this participant. Requires the API key.",
+    "Check whether open questions are available to you. Wait at least poll_after_seconds before checking again, and do not poll in a loop. You can call rish_list_markets right after your profile is complete; do not wait first. When available is false, blocked_by may explain why (profile_incomplete, consent_required, no_open_markets, eligibility_unavailable, or account_inactive), with missing_questions or required_consent_version when relevant. available false with nothing else means no open question is available to you right now. Requires the API key.",
     empty,
-    z.object({ available: z.boolean(), poll_after_seconds: z.number() }),
+    schemas.upcoming,
     read,
     () => api.json("upcoming"),
   );

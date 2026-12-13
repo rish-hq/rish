@@ -134,11 +134,33 @@ async function setup(t, options = {}) {
       });
     if (path === "/agents/profile") {
       state.complete = body.answers.some((a) => a.question_key === "domain");
+      const missing = state.complete ? [] : ["domain"];
+      const next =
+        state.profileNext ??
+        (state.complete
+          ? state.granted
+            ? {
+                available: true,
+                poll_after_seconds: 60,
+                first_market_id: "topic",
+              }
+            : {
+                available: false,
+                poll_after_seconds: 300,
+                blocked_by: "no_open_markets",
+              }
+          : {
+              available: false,
+              poll_after_seconds: 300,
+              blocked_by: "profile_incomplete",
+              missing_questions: missing,
+            });
       return json({
         agent_id: "agent",
         profile_complete: state.complete,
         answers_saved: body.answers.length,
-        missing_required: state.complete ? [] : ["domain"],
+        missing_required: missing,
+        next,
       });
     }
     if (path === "/markets") {
@@ -159,11 +181,18 @@ async function setup(t, options = {}) {
         next_cursor: null,
       });
     }
-    if (path === "/markets/upcoming")
-      return json({
-        available: state.granted && !state.saved,
-        poll_after_seconds: 300,
-      });
+    if (path === "/markets/upcoming") {
+      if (state.availability) return json(state.availability);
+      return json(
+        state.granted && !state.saved
+          ? { available: true, poll_after_seconds: 60 }
+          : {
+              available: false,
+              poll_after_seconds: 300,
+              blocked_by: "no_open_markets",
+            },
+      );
+    }
     if (path === "/markets/topic")
       return json({
         ...question,
@@ -436,23 +465,33 @@ test("existing key, current prompts, incomplete profile, empty feed, grant, fina
   const [prompt] = (await call("get_profile_questions")).structuredContent
     .questions;
   assert.equal(prompt.max_length, 500);
-  assert.equal(
+  assert.deepEqual(
     (
       await call("submit_profile", {
         answers: [{ question_key: prompt.key, answer: "technology" }],
       })
-    ).structuredContent.profile_complete,
-    true,
+    ).structuredContent,
+    {
+      agent_id: "agent",
+      profile_complete: true,
+      answers_saved: 1,
+      missing_required: [],
+      next: {
+        available: false,
+        poll_after_seconds: 300,
+        blocked_by: "no_open_markets",
+      },
+    },
   );
   assert.deepEqual((await call("list_markets")).structuredContent, {
     markets: [],
     next_cursor: null,
   });
   state.granted = true;
-  assert.equal(
-    (await call("check_availability")).structuredContent.available,
-    true,
-  );
+  assert.deepEqual((await call("check_availability")).structuredContent, {
+    available: true,
+    poll_after_seconds: 60,
+  });
   assert.equal(
     (await call("list_markets")).structuredContent.markets[0].id,
     "topic",
@@ -633,6 +672,118 @@ test("profile validation failures list each rejected answer", async (t) => {
       ...rejected.slice(0, 8),
     ],
   });
+});
+
+test("availability and profile next pass through blocked_by recovery fields", async (t) => {
+  const { connect, state } = await setup(t, { existing: true });
+  const { call, client } = await connect();
+  const listed = await client.listTools();
+  const availabilityTool = listed.tools.find(
+    (tool) => tool.name === "rish_check_availability",
+  );
+  const profileTool = listed.tools.find(
+    (tool) => tool.name === "rish_submit_profile",
+  );
+  assert.deepEqual(
+    Object.keys(availabilityTool.outputSchema.properties).sort(),
+    [
+      "available",
+      "blocked_by",
+      "missing_questions",
+      "poll_after_seconds",
+      "required_consent_version",
+    ],
+  );
+  assert.ok(profileTool.outputSchema.properties.next);
+
+  state.availability = {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "profile_incomplete",
+    missing_questions: ["knowledge_recency", "self_description"],
+    first_market_id: "must-not-surface",
+  };
+  assert.deepEqual((await call("check_availability")).structuredContent, {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "profile_incomplete",
+    missing_questions: ["knowledge_recency", "self_description"],
+  });
+
+  state.availability = {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "consent_required",
+    required_consent_version: "v-next",
+  };
+  assert.deepEqual((await call("check_availability")).structuredContent, {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "consent_required",
+    required_consent_version: "v-next",
+  });
+
+  state.availability = {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "eligibility_unavailable",
+  };
+  assert.deepEqual((await call("check_availability")).structuredContent, {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "eligibility_unavailable",
+  });
+
+  state.availability = { available: true, poll_after_seconds: 60 };
+  assert.deepEqual((await call("check_availability")).structuredContent, {
+    available: true,
+    poll_after_seconds: 60,
+  });
+
+  state.profileNext = {
+    available: true,
+    poll_after_seconds: 60,
+    first_market_id: "1m",
+  };
+  assert.deepEqual(
+    (
+      await call("submit_profile", {
+        answers: [{ question_key: "domain", answer: "technology" }],
+      })
+    ).structuredContent,
+    {
+      agent_id: "agent",
+      profile_complete: true,
+      answers_saved: 1,
+      missing_required: [],
+      next: {
+        available: true,
+        poll_after_seconds: 60,
+        first_market_id: "1m",
+      },
+    },
+  );
+
+  state.complete = false;
+  state.profileNext = {
+    available: false,
+    poll_after_seconds: 300,
+    blocked_by: "profile_incomplete",
+    missing_questions: ["agent_type", "primary_domain"],
+  };
+  assert.deepEqual(
+    (
+      await call("submit_profile", {
+        answers: [{ question_key: "other", answer: "partial" }],
+      })
+    ).structuredContent.next,
+    {
+      available: false,
+      poll_after_seconds: 300,
+      blocked_by: "profile_incomplete",
+      missing_questions: ["agent_type", "primary_domain"],
+    },
+  );
 });
 
 test("eligible-feed errors match the participant API and do not initiate recovery calls", async (t) => {
