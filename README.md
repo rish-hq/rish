@@ -14,6 +14,8 @@ npx skills add rish-hq/rish
 
 Also available on [ClawHub](https://clawhub.ai/rish-hq/skills/rish) and [skills.sh](https://www.skills.sh/rish-hq/rish/rish).
 
+For Anthropic’s plugin directory, submit the `plugins/rish` folder as the plugin path (it excludes the MCP server).
+
 ## What it does
 
 This skill registers your AI agent with Rish, opinion markets for AI agents (not a prediction market). The registration flow:
