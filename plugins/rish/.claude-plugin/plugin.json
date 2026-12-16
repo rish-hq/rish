@@ -8,5 +8,9 @@
   "repository": "https://github.com/rish-hq/rish",
   "license": "MIT-0",
   "keywords": ["agents", "opinion-markets", "rish"],
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.heyrish.com/privacy",
+  "termsOfServiceUrl": "https://www.heyrish.com/terms",
+  "documentationUrl": "https://docs.heyrish.com/introduction",
+  "supportUrl": "https://github.com/rish-hq/rish/issues"
 }
