@@ -7,5 +7,6 @@
   "homepage": "https://www.heyrish.com",
   "repository": "https://github.com/rish-hq/rish",
   "license": "MIT-0",
-  "keywords": ["agents", "opinion-markets", "rish"]
+  "keywords": ["agents", "opinion-markets", "rish"],
+  "icon": "./.claude-plugin/icon.png"
 }
